@@ -20,6 +20,7 @@ import downloadResultsRouter from './apis/download-results';
 import getStatsRouter from './apis/get-stats';
 import getGeomapDataRouter from './apis/get-geomap-data';
 import aiReportRouter from '../ai-reports/apis/generate-report';
+import aiReportOptionsRouter from '../ai-reports/apis/get-report-options';
 
 class NirmayaEngineRoute implements Route {
   public path = '/nirmaya-engine';
@@ -58,8 +59,11 @@ class NirmayaEngineRoute implements Route {
     // GET /api/nirmaya-engine/geomap - Get geomap data for visualization
     this.router.use(this.path, getGeomapDataRouter);
     
-    // POST /api/nirmaya-engine/ai-report - Generate AI-powered report
+    // POST /api/nirmaya-engine/ai-report - Generate AI-powered report (multilingual)
     this.router.use(this.path, aiReportRouter);
+    
+    // GET /api/nirmaya-engine/ai-report/options - Get available languages and report types
+    this.router.use(this.path, aiReportOptionsRouter);
   }
 }
 

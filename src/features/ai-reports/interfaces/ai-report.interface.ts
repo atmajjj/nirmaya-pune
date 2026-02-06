@@ -1,6 +1,9 @@
 export interface AIReportRequest {
   uploadId: number;
+  language?: 'en' | 'mr' | 'hi';
 }
+
+export type SupportedLanguage = 'en' | 'mr' | 'hi';
 
 export interface WaterQualityData {
   stationId: string;

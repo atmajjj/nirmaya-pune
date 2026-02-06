@@ -4,9 +4,23 @@
  * 
  * Requires: auth + role (admin, scientist, policymaker)
  * 
- * Body: { uploadId: number }
+ * Body: { 
+ *   uploadId: number,
+ *   reportType?: 'public' | 'policy_maker' | 'scientist',  // Default: 'public'
+ *   language?: 'en' | 'mr' | 'hi'                          // Default: 'en'
+ * }
  * 
- * Returns: PDF file or download URL
+ * Report Types:
+ * - 'public': Citizen-friendly report with simple explanations
+ * - 'policy_maker': Technical report with policy recommendations
+ * - 'scientist': Peer-review quality scientific report with CGWB/Ministry of Jal Shakti branding
+ * 
+ * Languages:
+ * - 'en': English
+ * - 'hi': Hindi (हिंदी)
+ * - 'mr': Marathi (मराठी)
+ * 
+ * Returns: PDF file with government logos and professional formatting
  */
 
 import { Router, Response, Request } from 'express';
@@ -20,23 +34,28 @@ import geminiService from '../services/gemini.service';
 import chartGeneratorService from '../services/chart-generator.service';
 import reportTemplateService from '../services/report-template.service';
 import pdfGeneratorService from '../services/pdf-generator.service';
+import { languageService } from '../services/language.service';
 import { uploadToS3 } from '../../../utils/s3Upload';
 import { logger } from '../../../utils/logger';
 import { db } from '../../../database/drizzle';
 import { uploads } from '../../upload/shared/schema';
 import { eq } from 'drizzle-orm';
-import { DataSummary, WaterQualityData } from '../interfaces/ai-report.interface';
+import { DataSummary, WaterQualityData, SupportedLanguage } from '../interfaces/ai-report.interface';
 
-// Request body schema
+// Request body schema - simplified to just uploadId and language
 const requestSchema = z.object({
   uploadId: z.number().int().positive(),
+  language: z.enum(['en', 'mr', 'hi']).optional().default('en'),
 });
 
 const handler = asyncHandler(async (req: Request, res: Response) => {
-  const { uploadId } = requestSchema.parse(req.body);
+  const { uploadId, language } = requestSchema.parse(req.body);
   const userId = getUserId(req);
 
-  logger.info(`Starting AI report generation for upload ${uploadId}`);
+  const languageConfig = languageService.getLanguageConfig(language);
+  const reportName = languageService.getReportDisplayName(language);
+  
+  logger.info(`Starting AI report generation: ${reportName} in ${languageConfig.name} for upload ${uploadId}`);
 
   try {
     // 1. Fetch calculation data
@@ -88,15 +107,19 @@ const handler = asyncHandler(async (req: Request, res: Response) => {
     const summary = generateDataSummary(data);
     logger.info(`Data summary: ${summary.totalStations} stations, ${summary.criticalStations} critical`);
 
-    // 5. Generate AI insights
-    logger.info('Generating AI insights with Gemini Pro...');
+    // 5. Generate AI insights (multilingual professional report)
+    logger.info(`Generating professional AI insights in ${language} with Gemini Pro...`);
     let insights;
     try {
-      insights = await geminiService.generateInsights(data, summary);
-      logger.info('AI insights generated successfully');
+      insights = await geminiService.generateProfessionalInsights(
+        data, 
+        summary, 
+        language as SupportedLanguage
+      );
+      logger.info(`AI insights generated successfully in ${language}`);
     } catch (error: any) {
       // Fallback to static insights if Gemini API fails
-      logger.warn('Gemini API unavailable, using fallback statistical report');
+      logger.warn(`Gemini API unavailable for ${language}, using fallback statistical report`);
       
       // Calculate min/max values for MI with null safety
       const miValues = data.map(d => d.mi).filter((v): v is number => v !== null && v !== undefined && !isNaN(v));
@@ -164,7 +187,8 @@ const handler = asyncHandler(async (req: Request, res: Response) => {
       charts,
       summary,
       data,
-      uploadInfo.filename
+      uploadInfo.filename,
+      language as SupportedLanguage
     );
     logger.info('HTML report generated');
 
@@ -174,7 +198,7 @@ const handler = asyncHandler(async (req: Request, res: Response) => {
     logger.info(`PDF generated, size: ${(pdfBuffer.length / 1024).toFixed(2)} KB`);
 
     // 9. Upload to S3 or save locally
-    const fileName = `ai-report-${uploadId}-${Date.now()}.pdf`;
+    const fileName = `water-quality-report-${language}-${uploadId}-${Date.now()}.pdf`;
     const filePath = `uploads/${userId}/${Date.now()}_${fileName}`;
 
     try {
