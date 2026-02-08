@@ -1,192 +1,5 @@
 import { AIInsights, ChartData, DataSummary, WaterQualityData, SupportedLanguage } from '../interfaces/ai-report.interface';
-
-// Official Government of India Ashoka Emblem - Detailed accurate representation
-const ASHOKA_EMBLEM = `data:image/svg+xml;base64,${Buffer.from(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">
-  <!-- Background -->
-  <rect width="200" height="260" fill="#ffffff"/>
-  
-  <!-- LION CAPITAL - Top Section -->
-  <g transform="translate(100, 85)" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="0.5">
-    
-    <!-- Center Lion Head (front facing) -->
-    <ellipse cx="0" cy="-55" rx="18" ry="14"/>
-    <!-- Center lion face details -->
-    <circle cx="-6" cy="-58" r="2.5" fill="#fff"/>
-    <circle cx="6" cy="-58" r="2.5" fill="#fff"/>
-    <circle cx="-6" cy="-58" r="1" fill="#1a1a1a"/>
-    <circle cx="6" cy="-58" r="1" fill="#1a1a1a"/>
-    <ellipse cx="0" cy="-52" rx="4" ry="2.5"/>
-    <!-- Center lion mane -->
-    <path d="M-20,-45 Q-25,-55 -20,-68 Q-10,-75 0,-78 Q10,-75 20,-68 Q25,-55 20,-45 Q10,-35 0,-38 Q-10,-35 -20,-45" fill="#1a1a1a"/>
-    
-    <!-- Left Lion Head (side view) -->
-    <ellipse cx="-35" cy="-40" rx="14" ry="12" transform="rotate(-15)"/>
-    <!-- Left lion mane -->
-    <path d="M-55,-25 Q-65,-35 -60,-50 Q-50,-60 -35,-55 Q-25,-45 -30,-30 Q-40,-20 -55,-25" fill="#1a1a1a"/>
-    
-    <!-- Right Lion Head (side view) -->
-    <ellipse cx="35" cy="-40" rx="14" ry="12" transform="rotate(15)"/>
-    <!-- Right lion mane -->
-    <path d="M55,-25 Q65,-35 60,-50 Q50,-60 35,-55 Q25,-45 30,-30 Q40,-20 55,-25" fill="#1a1a1a"/>
-    
-    <!-- Lion Bodies - merged torso -->
-    <ellipse cx="0" cy="-20" rx="45" ry="25"/>
-    <ellipse cx="-30" cy="-15" rx="20" ry="22"/>
-    <ellipse cx="30" cy="-15" rx="20" ry="22"/>
-    
-    <!-- Front Legs -->
-    <rect x="-38" y="0" width="8" height="35" rx="3"/>
-    <rect x="-22" y="0" width="8" height="35" rx="3"/>
-    <rect x="14" y="0" width="8" height="35" rx="3"/>
-    <rect x="30" y="0" width="8" height="35" rx="3"/>
-    
-    <!-- Paws -->
-    <ellipse cx="-34" cy="38" rx="6" ry="4"/>
-    <ellipse cx="-18" cy="38" rx="6" ry="4"/>
-    <ellipse cx="18" cy="38" rx="6" ry="4"/>
-    <ellipse cx="34" cy="38" rx="6" ry="4"/>
-  </g>
-  
-  <!-- ABACUS (Circular platform with wheel) -->
-  <g transform="translate(100, 130)">
-    <!-- Top rim of abacus -->
-    <ellipse cx="0" cy="0" rx="55" ry="12" fill="#1a1a1a"/>
-    
-    <!-- Abacus body with decorations -->
-    <rect x="-55" y="0" width="110" height="20" fill="#1a1a1a"/>
-    
-    <!-- Dharma Chakra (Ashoka Wheel) - Center -->
-    <circle cx="0" cy="10" r="14" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
-    <circle cx="0" cy="10" r="3" fill="#1a1a1a"/>
-    <!-- 24 spokes (simplified to 8 main) -->
-    <g stroke="#1a1a1a" stroke-width="1.5">
-      <line x1="0" y1="-3" x2="0" y2="23"/>
-      <line x1="-13" y1="10" x2="13" y2="10"/>
-      <line x1="-9" y1="1" x2="9" y2="19"/>
-      <line x1="9" y1="1" x2="-9" y2="19"/>
-    </g>
-    
-    <!-- Side decorative elements (horses/bulls) -->
-    <ellipse cx="-35" cy="10" rx="8" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
-    <ellipse cx="35" cy="10" rx="8" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
-    
-    <!-- Bottom rim -->
-    <ellipse cx="0" cy="20" rx="55" ry="8" fill="#1a1a1a"/>
-  </g>
-  
-  <!-- BASE/BELL CAPITAL -->
-  <g transform="translate(100, 155)">
-    <!-- Upper bell section -->
-    <path d="M-50,0 Q-55,15 -45,30 L45,30 Q55,15 50,0 Z" fill="#1a1a1a"/>
-    
-    <!-- Decorative lines on bell -->
-    <line x1="-45" y1="8" x2="45" y2="8" stroke="#fff" stroke-width="1"/>
-    <line x1="-42" y1="15" x2="42" y2="15" stroke="#fff" stroke-width="1"/>
-    <line x1="-40" y1="22" x2="40" y2="22" stroke="#fff" stroke-width="1"/>
-    
-    <!-- Lower base platform -->
-    <rect x="-48" y="30" width="96" height="8" fill="#1a1a1a"/>
-    
-    <!-- Lotus petals (inverted bell base) -->
-    <path d="M-45,38 Q-50,50 -40,55 L40,55 Q50,50 45,38 Z" fill="#1a1a1a"/>
-    
-    <!-- Bottom base -->
-    <rect x="-42" y="55" width="84" height="6" fill="#1a1a1a"/>
-  </g>
-  
-  <!-- सत्यमेव जयते (Satyameva Jayate) -->
-  <text x="100" y="225" text-anchor="middle" font-size="14" fill="#1a1a1a" font-family="Arial, Mangal, sans-serif" font-weight="bold">सत्यमेव जयते</text>
-  
-  <!-- Government of India -->
-  <text x="100" y="248" text-anchor="middle" font-size="12" fill="#1a1a1a" font-family="Times New Roman, serif" font-weight="bold">Government of India</text>
-</svg>
-`).toString('base64')}`;
-
-// Ministry of Jal Shakti Logo - combines emblem with ministry text
-const MINISTRY_JAL_SHAKTI_LOGO = `data:image/svg+xml;base64,${Buffer.from(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120">
-  <!-- White background -->
-  <rect width="500" height="120" fill="#ffffff"/>
-  
-  <!-- Ashoka Emblem (scaled down) -->
-  <g transform="translate(10, 5) scale(0.42)">
-    <!-- LION CAPITAL -->
-    <g transform="translate(100, 85)" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="0.5">
-      <!-- Center Lion Head -->
-      <ellipse cx="0" cy="-55" rx="18" ry="14"/>
-      <circle cx="-6" cy="-58" r="2.5" fill="#fff"/>
-      <circle cx="6" cy="-58" r="2.5" fill="#fff"/>
-      <circle cx="-6" cy="-58" r="1" fill="#1a1a1a"/>
-      <circle cx="6" cy="-58" r="1" fill="#1a1a1a"/>
-      <ellipse cx="0" cy="-52" rx="4" ry="2.5"/>
-      <path d="M-20,-45 Q-25,-55 -20,-68 Q-10,-75 0,-78 Q10,-75 20,-68 Q25,-55 20,-45 Q10,-35 0,-38 Q-10,-35 -20,-45" fill="#1a1a1a"/>
-      
-      <!-- Left Lion -->
-      <ellipse cx="-35" cy="-40" rx="14" ry="12" transform="rotate(-15)"/>
-      <path d="M-55,-25 Q-65,-35 -60,-50 Q-50,-60 -35,-55 Q-25,-45 -30,-30 Q-40,-20 -55,-25" fill="#1a1a1a"/>
-      
-      <!-- Right Lion -->
-      <ellipse cx="35" cy="-40" rx="14" ry="12" transform="rotate(15)"/>
-      <path d="M55,-25 Q65,-35 60,-50 Q50,-60 35,-55 Q25,-45 30,-30 Q40,-20 55,-25" fill="#1a1a1a"/>
-      
-      <!-- Bodies -->
-      <ellipse cx="0" cy="-20" rx="45" ry="25"/>
-      <ellipse cx="-30" cy="-15" rx="20" ry="22"/>
-      <ellipse cx="30" cy="-15" rx="20" ry="22"/>
-      
-      <!-- Legs -->
-      <rect x="-38" y="0" width="8" height="35" rx="3"/>
-      <rect x="-22" y="0" width="8" height="35" rx="3"/>
-      <rect x="14" y="0" width="8" height="35" rx="3"/>
-      <rect x="30" y="0" width="8" height="35" rx="3"/>
-      
-      <!-- Paws -->
-      <ellipse cx="-34" cy="38" rx="6" ry="4"/>
-      <ellipse cx="-18" cy="38" rx="6" ry="4"/>
-      <ellipse cx="18" cy="38" rx="6" ry="4"/>
-      <ellipse cx="34" cy="38" rx="6" ry="4"/>
-    </g>
-    
-    <!-- ABACUS -->
-    <g transform="translate(100, 130)">
-      <ellipse cx="0" cy="0" rx="55" ry="12" fill="#1a1a1a"/>
-      <rect x="-55" y="0" width="110" height="20" fill="#1a1a1a"/>
-      <circle cx="0" cy="10" r="14" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
-      <circle cx="0" cy="10" r="3" fill="#1a1a1a"/>
-      <g stroke="#1a1a1a" stroke-width="1.5">
-        <line x1="0" y1="-3" x2="0" y2="23"/>
-        <line x1="-13" y1="10" x2="13" y2="10"/>
-        <line x1="-9" y1="1" x2="9" y2="19"/>
-        <line x1="9" y1="1" x2="-9" y2="19"/>
-      </g>
-      <ellipse cx="-35" cy="10" rx="8" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
-      <ellipse cx="35" cy="10" rx="8" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
-      <ellipse cx="0" cy="20" rx="55" ry="8" fill="#1a1a1a"/>
-    </g>
-    
-    <!-- BASE -->
-    <g transform="translate(100, 155)">
-      <path d="M-50,0 Q-55,15 -45,30 L45,30 Q55,15 50,0 Z" fill="#1a1a1a"/>
-      <line x1="-45" y1="8" x2="45" y2="8" stroke="#fff" stroke-width="1"/>
-      <line x1="-42" y1="15" x2="42" y2="15" stroke="#fff" stroke-width="1"/>
-      <line x1="-40" y1="22" x2="40" y2="22" stroke="#fff" stroke-width="1"/>
-      <rect x="-48" y="30" width="96" height="8" fill="#1a1a1a"/>
-      <path d="M-45,38 Q-50,50 -40,55 L40,55 Q50,50 45,38 Z" fill="#1a1a1a"/>
-      <rect x="-42" y="55" width="84" height="6" fill="#1a1a1a"/>
-    </g>
-    
-    <!-- Text under emblem -->
-    <text x="100" y="225" text-anchor="middle" font-size="14" fill="#1a1a1a" font-family="Arial, sans-serif" font-weight="bold">सत्यमेव जयते</text>
-  </g>
-  
-  <!-- Government of India Text -->
-  <text x="135" y="40" font-size="22" fill="#1a1a1a" font-family="Times New Roman, Georgia, serif" letter-spacing="0.5">Government of India</text>
-  
-  <!-- Ministry of Jal Shakti Text - Large and Italic -->
-  <text x="135" y="78" font-size="34" fill="#1a1a1a" font-family="Times New Roman, Georgia, serif" font-style="italic">Ministry of Jal Shakti</text>
-</svg>
-`).toString('base64')}`;
+import { MINISTRY_JAL_SHAKTI_LOGO } from './logo';
 
 // Official CGWB Logo - Central Ground Water Board circular seal (Est. 1954)
 // Matching the official green/teal circular emblem design
@@ -329,6 +142,21 @@ class ReportTemplateService {
         stationId: 'Station ID',
         classification: 'Classification',
         location: 'Location',
+        
+        // Visual Analysis Section
+        visualAnalysis: 'Visual Analysis',
+        classificationDistribution: 'Classification Distribution',
+        hpiMiComparison: 'HPI vs MI Comparison',
+        
+        // Key Findings Section
+        keyFindings: 'Key Findings',
+        
+        // Geographical Analysis Section
+        geographicalAnalysis: 'Geographical Analysis',
+        criticalLocations: 'Critical Locations',
+        
+        // Data Appendix
+        dataAppendix: 'Data Appendix - Top 20 Stations',
       },
       hi: {
         // Report Title & Meta
@@ -383,6 +211,21 @@ class ReportTemplateService {
         stationId: 'स्टेशन ID',
         classification: 'वर्गीकरण',
         location: 'स्थान',
+        
+        // Visual Analysis Section
+        visualAnalysis: 'दृश्य विश्लेषण (Visual Analysis)',
+        classificationDistribution: 'वर्गीकरण वितरण',
+        hpiMiComparison: 'HPI बनाम MI तुलना',
+        
+        // Key Findings Section
+        keyFindings: 'मुख्य निष्कर्ष (Key Findings)',
+        
+        // Geographical Analysis Section
+        geographicalAnalysis: 'भौगोलिक विश्लेषण (Geographical Analysis)',
+        criticalLocations: 'गंभीर स्थिति वाले स्थान (Critical Locations)',
+        
+        // Data Appendix
+        dataAppendix: 'डेटा परिशिष्ट - शीर्ष २० (20) स्टेशन',
       },
       mr: {
         // Report Title & Meta
@@ -437,6 +280,21 @@ class ReportTemplateService {
         stationId: 'स्थानक ID',
         classification: 'वर्गीकरण',
         location: 'स्थान',
+        
+        // Visual Analysis Section
+        visualAnalysis: 'दृश्य विश्लेषण (Visual Analysis)',
+        classificationDistribution: 'वर्गीकरण वितरण',
+        hpiMiComparison: 'HPI विरुद्ध MI तुलना',
+        
+        // Key Findings Section
+        keyFindings: 'मुख्य निष्कर्ष (Key Findings)',
+        
+        // Geographical Analysis Section
+        geographicalAnalysis: 'भौगोलिक विश्लेषण (Geographical Analysis)',
+        criticalLocations: 'गंभीर स्थिती असलेली ठिकाणे (Critical Locations)',
+        
+        // Data Appendix
+        dataAppendix: 'डेटा परिशिष्ट - सर्वाधिक २० (20) स्थानके',
       }
     };
     
@@ -492,20 +350,22 @@ class ReportTemplateService {
       padding: 40px;
     }
     
-    /* Government Header Styling - White background like official letterhead */
+    /* Government Header Styling - Clean centered layout */
     .govt-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 30px;
+      width: 100%;
+      text-align: center;
+      padding: 15px 20px 8px 20px;
       background: #ffffff;
-      border-bottom: 3px solid #008080;
+      border-bottom: 3px solid #1a5276;
+      margin-bottom: 0;
     }
     
     .ministry-logo {
-      height: 85px;
-      width: auto;
-      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      width: 480px;
+      max-width: 85%;
+      height: auto;
     }
     
     .cgwb-logo {
@@ -883,17 +743,16 @@ class ReportTemplateService {
 </head>
 <body>
 
-  <!-- Header with Government Branding - Official style -->
+  <!-- Header with Government Branding - Clean Centered -->
   <div class="govt-header">
     <img src="${MINISTRY_JAL_SHAKTI_LOGO}" alt="Government of India - Ministry of Jal Shakti" class="ministry-logo" />
-    <img src="${CGWB_LOGO}" alt="CGWB" class="cgwb-logo" />
   </div>
 
   <!-- Main Report Content -->
-  <div class="page" style="padding-top: 20px;">
+  <div class="page" style="padding-top: 10px;">
     
     <!-- Report Title and Meta -->
-    <div style="text-align: center; margin-bottom: 30px;">
+    <div style="text-align: center; margin-bottom: 15px;">
       <h1 style="font-size: 28px; color: #1a3667; margin-bottom: 15px; border: none;">${labels.reportTitle}</h1>
       <div style="font-size: 14px; color: #475569;">
         <p><strong>${labels.reportGenerated}:</strong> ${generatedDate}</p>
@@ -906,7 +765,17 @@ class ReportTemplateService {
     <!-- Section 1: Executive Summary -->
     <div style="margin-bottom: 30px;">
       <h2 style="color: #1a3667; border-left: 4px solid #f39c12; padding-left: 12px;">1. ${labels.executiveSummary}</h2>
-      <p style="margin: 15px 0; line-height: 1.8;">${labels.executiveSummaryText}</p>
+      <p style="margin: 15px 0; line-height: 1.8;">${insights.executiveSummary || labels.executiveSummaryText}</p>
+      
+      <!-- Key Findings from AI -->
+      ${insights.keyFindings && insights.keyFindings.length > 0 ? `
+      <div style="margin: 20px 0; padding: 15px; background: #f8fafc; border-left: 4px solid #f39c12; border-radius: 0 8px 8px 0;">
+        <h3 style="color: #1a3667; margin-bottom: 10px;">${labels.keyFindings}</h3>
+        <ul style="list-style: disc; margin-left: 20px; line-height: 1.8;">
+          ${insights.keyFindings.slice(0, 5).map(finding => `<li>${finding}</li>`).join('')}
+        </ul>
+      </div>
+      ` : ''}
       
       <!-- Average Values Table -->
       <table class="data-table" style="max-width: 500px; margin: 20px auto;">
@@ -919,9 +788,9 @@ class ReportTemplateService {
         </thead>
         <tbody>
           <tr>
-            <td style="text-align: center; font-weight: bold; font-size: 18px;">${summary.avgHPI !== null ? summary.avgHPI.toFixed(2) : labels.notAvailable}</td>
-            <td style="text-align: center; font-weight: bold; font-size: 18px;">${summary.avgMI !== null ? summary.avgMI.toFixed(2) : labels.notAvailable}</td>
-            <td style="text-align: center; font-weight: bold; font-size: 18px;">${summary.avgWQI !== null ? summary.avgWQI.toFixed(2) : labels.notAvailable}</td>
+            <td style="text-align: center; font-weight: bold; font-size: 18px;">${this.formatNumber(summary.avgHPI, 2, language)}</td>
+            <td style="text-align: center; font-weight: bold; font-size: 18px;">${this.formatNumber(summary.avgMI, 2, language)}</td>
+            <td style="text-align: center; font-weight: bold; font-size: 18px;">${this.formatNumber(summary.avgWQI, 2, language)}</td>
           </tr>
         </tbody>
       </table>
@@ -934,15 +803,15 @@ class ReportTemplateService {
       <h2 style="color: #1a3667; border-left: 4px solid #f39c12; padding-left: 12px;">2. ${labels.hpiAnalysis}</h2>
       
       <ul style="list-style: disc; margin-left: 25px; line-height: 2;">
-        <li><strong>${labels.veryPoorHighPollution}:</strong> ${this.countHPICategory(data, 'high')} ${labels.stations} (${((this.countHPICategory(data, 'high') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.poorMediumPollution}:</strong> ${this.countHPICategory(data, 'medium')} ${labels.stations} (${((this.countHPICategory(data, 'medium') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.excellentLowPollution}:</strong> ${this.countHPICategory(data, 'low')} ${labels.stations} (${((this.countHPICategory(data, 'low') / summary.totalStations) * 100).toFixed(1)}%)</li>
+        <li><strong>${labels.veryPoorHighPollution}:</strong> ${this.formatNumber(this.countHPICategory(data, 'high'), 0, language)} ${labels.stations} (${this.formatNumber((this.countHPICategory(data, 'high') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.poorMediumPollution}:</strong> ${this.formatNumber(this.countHPICategory(data, 'medium'), 0, language)} ${labels.stations} (${this.formatNumber((this.countHPICategory(data, 'medium') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.excellentLowPollution}:</strong> ${this.formatNumber(this.countHPICategory(data, 'low'), 0, language)} ${labels.stations} (${this.formatNumber((this.countHPICategory(data, 'low') / summary.totalStations) * 100, 1, language)}%)</li>
       </ul>
 
       <h3 style="margin-top: 20px; color: #dc2626;">${labels.top5PollutedStations}:</h3>
       <ol style="margin-left: 25px; line-height: 2;">
-        ${this.getWorstStations(data, 5).map((station, index) => `
-          <li><strong>${station.stationId}</strong> (${Number(station.hpi || 0).toFixed(2)})</li>
+        ${this.getWorstStations(data, 5).map((station) => `
+          <li><strong>${station.stationId}</strong> (HPI: ${this.formatNumber(station.hpi || 0, 2, language)})</li>
         `).join('')}
       </ol>
       <div class="cover-divider" style="margin: 25px auto;"></div>
@@ -955,13 +824,37 @@ class ReportTemplateService {
       <h2 style="color: #1a3667; border-left: 4px solid #f39c12; padding-left: 12px;">3. ${labels.miAnalysis}</h2>
       
       <ul style="list-style: disc; margin-left: 25px; line-height: 2;">
-        <li><strong>${labels.pure}:</strong> ${this.countMICategory(data, 'pure')} ${labels.stations} (${((this.countMICategory(data, 'pure') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.veryPure}:</strong> ${this.countMICategory(data, 'very pure')} ${labels.stations} (${((this.countMICategory(data, 'very pure') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.slightlyAffected}:</strong> ${this.countMICategory(data, 'slightly')} ${labels.stations} (${((this.countMICategory(data, 'slightly') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.moderatelyAffected}:</strong> ${this.countMICategory(data, 'moderately')} ${labels.stations} (${((this.countMICategory(data, 'moderately') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.stronglyAffected}:</strong> ${this.countMICategory(data, 'strongly')} ${labels.stations} (${((this.countMICategory(data, 'strongly') / summary.totalStations) * 100).toFixed(1)}%)</li>
-        <li><strong>${labels.seriouslyAffected}:</strong> ${this.countMICategory(data, 'seriously')} ${labels.stations} (${((this.countMICategory(data, 'seriously') / summary.totalStations) * 100).toFixed(1)}%)</li>
+        <li><strong>${labels.pure}:</strong> ${this.formatNumber(this.countMICategory(data, 'pure'), 0, language)} ${labels.stations} (${this.formatNumber((this.countMICategory(data, 'pure') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.veryPure}:</strong> ${this.formatNumber(this.countMICategory(data, 'very pure'), 0, language)} ${labels.stations} (${this.formatNumber((this.countMICategory(data, 'very pure') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.slightlyAffected}:</strong> ${this.formatNumber(this.countMICategory(data, 'slightly'), 0, language)} ${labels.stations} (${this.formatNumber((this.countMICategory(data, 'slightly') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.moderatelyAffected}:</strong> ${this.formatNumber(this.countMICategory(data, 'moderately'), 0, language)} ${labels.stations} (${this.formatNumber((this.countMICategory(data, 'moderately') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.stronglyAffected}:</strong> ${this.formatNumber(this.countMICategory(data, 'strongly'), 0, language)} ${labels.stations} (${this.formatNumber((this.countMICategory(data, 'strongly') / summary.totalStations) * 100, 1, language)}%)</li>
+        <li><strong>${labels.seriouslyAffected}:</strong> ${this.formatNumber(this.countMICategory(data, 'seriously'), 0, language)} ${labels.stations} (${this.formatNumber((this.countMICategory(data, 'seriously') / summary.totalStations) * 100, 1, language)}%)</li>
       </ul>
+      <div class="cover-divider" style="margin: 25px auto;"></div>
+    </div>
+    ` : ''}
+
+    <!-- Section 3.5: Geographical Analysis (AI-Generated) -->
+    ${insights.geographicalAnalysis ? `
+    <div style="margin-bottom: 30px;">
+      <h2 style="color: #1a3667; border-left: 4px solid #f39c12; padding-left: 12px;">
+        ${labels.geographicalAnalysis}
+      </h2>
+      <p style="margin: 15px 0; line-height: 1.8;">${insights.geographicalAnalysis}</p>
+      
+      ${insights.criticalStations && insights.criticalStations.length > 0 ? `
+      <div style="margin-top: 20px; padding: 15px; background: #fef2f2; border-left: 4px solid #dc2626; border-radius: 0 8px 8px 0;">
+        <h3 style="color: #dc2626; margin-bottom: 10px;">
+          ${labels.criticalLocations}
+        </h3>
+        <ul style="list-style: none; padding: 0;">
+          ${insights.criticalStations.slice(0, 5).map(station => `
+            <li style="padding: 5px 0; border-bottom: 1px solid #fecaca;">✗ ${station}</li>
+          `).join('')}
+        </ul>
+      </div>
+      ` : ''}
       <div class="cover-divider" style="margin: 25px auto;"></div>
     </div>
     ` : ''}
@@ -970,6 +863,11 @@ class ReportTemplateService {
     <div style="margin-bottom: 30px;">
       <h2 style="color: #1a3667; border-left: 4px solid #f39c12; padding-left: 12px;">4. ${labels.recommendations}</h2>
       
+      ${insights.recommendations && insights.recommendations.length > 0 ? `
+      <ul style="list-style: disc; margin-left: 25px; line-height: 2;">
+        ${insights.recommendations.slice(0, 8).map(rec => `<li>${rec}</li>`).join('')}
+      </ul>
+      ` : `
       <ul style="list-style: disc; margin-left: 25px; line-height: 2;">
         <li>${labels.rec1}</li>
         <li>${labels.rec2}</li>
@@ -977,6 +875,7 @@ class ReportTemplateService {
         <li>${labels.rec4}</li>
         <li>${labels.rec5}</li>
       </ul>
+      `}
       <div class="cover-divider" style="margin: 25px auto;"></div>
     </div>
 
@@ -984,9 +883,8 @@ class ReportTemplateService {
     <div class="footer" style="margin-top: 40px; text-align: center;">
       <p style="font-style: italic; color: #64748b;">${labels.footerText}</p>
       <div class="cover-divider" style="margin: 15px auto;"></div>
-      <div class="footer-logos" style="display: flex; justify-content: center; gap: 20px; margin: 15px 0;">
-        <img src="${MINISTRY_JAL_SHAKTI_LOGO}" alt="Ministry of Jal Shakti" style="width: 50px; height: 50px;" />
-        <img src="${CGWB_LOGO}" alt="CGWB" style="width: 50px; height: 50px;" />
+      <div class="footer-logos" style="display: flex; justify-content: center; margin: 15px 0;">
+        <img src="${MINISTRY_JAL_SHAKTI_LOGO}" alt="Ministry of Jal Shakti" style="max-height: 60px; width: auto;" />
       </div>
       <p style="font-size: 11px; color: #94a3b8;">${labels.poweredBy}</p>
     </div>
@@ -995,25 +893,46 @@ class ReportTemplateService {
   <!-- Charts Page (if available) -->
   ${charts.classificationPieChart || charts.hpiMiComparisonChart ? `
   <div class="page">
-    <h1 style="text-align: center; color: #1a3667;">📊 Visual Analysis</h1>
+    <h1 style="text-align: center; color: #1a3667;">${labels.visualAnalysis}</h1>
 
     ${charts.classificationPieChart ? `
-    <div class="chart-container">
-      <img src="${charts.classificationPieChart}" alt="Classification Distribution" style="max-width: 100%;" />
+    <div class="chart-container" style="margin-bottom: 30px;">
+      <h3 style="text-align: center; margin-bottom: 15px;">${labels.classificationDistribution}</h3>
+      <div style="text-align: center;">
+        <img src="${charts.classificationPieChart}" alt="${labels.classificationDistribution}" style="max-width: 100%; max-height: 350px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <p style="display: none; color: #dc2626; font-style: italic;">Chart could not be loaded</p>
+      </div>
     </div>
     ` : ''}
 
     ${charts.hpiMiComparisonChart ? `
-    <div class="chart-container">
-      <img src="${charts.hpiMiComparisonChart}" alt="HPI vs MI" style="max-width: 100%;" />
+    <div class="chart-container" style="margin-bottom: 30px;">
+      <h3 style="text-align: center; margin-bottom: 15px;">${labels.hpiMiComparison}</h3>
+      <div style="text-align: center;">
+        <img src="${charts.hpiMiComparisonChart}" alt="${labels.hpiMiComparison}" style="max-width: 100%; max-height: 350px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <p style="display: none; color: #dc2626; font-style: italic;">Chart could not be loaded</p>
+      </div>
     </div>
     ` : ''}
   </div>
-  ` : ''}
+  ` : `
+  <!-- Visual Analysis Page - Charts Unavailable -->
+  <div class="page">
+    <h1 style="text-align: center; color: #1a3667;">${labels.visualAnalysis}</h1>
+    <div style="text-align: center; padding: 50px; color: #64748b;">
+      <p style="font-size: 18px; font-style: italic;">
+        ${language === 'hi' ? 'चार्ट डेटा उपलब्ध नहीं है' : language === 'mr' ? 'चार्ट डेटा उपलब्ध नाही' : 'Chart data not available'}
+      </p>
+      <p style="margin-top: 15px;">
+        ${language === 'hi' ? 'कृपया सुनिश्चित करें कि आपके डेटा में HPI, MI, या WQI मान शामिल हैं।' : language === 'mr' ? 'कृपया खात्री करा की तुमच्या डेटामध्ये HPI, MI किंवा WQI मूल्ये समाविष्ट आहेत.' : 'Please ensure your data includes HPI, MI, or WQI values.'}
+      </p>
+    </div>
+  </div>
+  `}
 
   <!-- Data Appendix -->
   <div class="page">
-    <h1 style="color: #1a3667;">📋 Data Appendix - Top 20 Stations</h1>
+    <h1 style="color: #1a3667;">${labels.dataAppendix}</h1>
     
     <table class="data-table">
       <thead>
@@ -1030,9 +949,9 @@ class ReportTemplateService {
         ${this.getWorstStations(data, 20).map(station => `
           <tr>
             <td><strong>${station.stationId}</strong></td>
-            ${summary.hasHPI ? `<td>${Number(station.hpi || 0).toFixed(2)}</td>` : ''}
-            ${summary.hasMI ? `<td>${Number(station.mi || 0).toFixed(2)}</td>` : ''}
-            ${summary.hasWQI ? `<td>${Number(station.wqi || 0).toFixed(2)}</td>` : ''}
+            ${summary.hasHPI ? `<td>${this.formatNumber(station.hpi || 0, 2, language)}</td>` : ''}
+            ${summary.hasMI ? `<td>${this.formatNumber(station.mi || 0, 2, language)}</td>` : ''}
+            ${summary.hasWQI ? `<td>${this.formatNumber(station.wqi || 0, 2, language)}</td>` : ''}
             <td>${this.getBadge(station, summary)}</td>
             <td>${[station.district, station.state].filter(Boolean).join(', ')}</td>
           </tr>
@@ -1044,6 +963,26 @@ class ReportTemplateService {
 </body>
 </html>
     `.trim();
+  }
+
+  /**
+   * Convert a number to Devanagari format for Hindi/Marathi
+   * Returns: "१०२ (102)" format for non-English, just "102" for English
+   */
+  private formatNumber(value: number | null, decimals: number, language: SupportedLanguage): string {
+    if (value === null) return this.getLabels(language).notAvailable;
+    
+    const arabicNum = value.toFixed(decimals);
+    
+    if (language === 'en') {
+      return arabicNum;
+    }
+    
+    // Convert to Devanagari numerals
+    const devanagariDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+    const devanagariNum = arabicNum.replace(/[0-9]/g, (digit) => devanagariDigits[parseInt(digit)]);
+    
+    return `${devanagariNum} (${arabicNum})`;
   }
 
   /**

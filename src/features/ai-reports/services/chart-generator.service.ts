@@ -5,44 +5,90 @@ class ChartGeneratorService {
   private readonly QUICKCHART_BASE_URL = 'https://quickchart.io/chart';
 
   /**
-   * Generate all charts for the report
+   * Fetch chart image and convert to base64 data URI
    */
-  async generateCharts(data: WaterQualityData[], summary: DataSummary): Promise<ChartData> {
+  private async fetchChartAsBase64(url: string): Promise<string> {
     try {
-      logger.info('Generating charts using QuickChart.io');
-
-      const charts: ChartData = {};
-
-      // Generate WQI distribution bar chart
-      if (summary.hasWQI) {
-        charts.wqiDistributionChart = await this.generateWQIDistributionChart(data);
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-
-      // Generate classification pie chart
-      charts.classificationPieChart = await this.generateClassificationPieChart(data, summary);
-
-      // Generate HPI vs MI comparison if both available
-      if (summary.hasHPI && summary.hasMI) {
-        charts.hpiMiComparisonChart = await this.generateHPIMIComparisonChart(data);
-      }
-
-      // Generate geographical chart
-      if (summary.districts.length > 0) {
-        charts.geographicalChart = await this.generateGeographicalChart(data, summary);
-      }
-
-      logger.info('Charts generated successfully');
-      return charts;
+      const arrayBuffer = await response.arrayBuffer();
+      const base64 = Buffer.from(arrayBuffer).toString('base64');
+      return `data:image/png;base64,${base64}`;
     } catch (error: any) {
-      logger.error('Error generating charts:', error);
-      throw new Error(`Failed to generate charts: ${error.message}`);
+      logger.error(`Failed to fetch chart as base64: ${error.message}`);
+      throw error;
     }
   }
 
   /**
-   * Generate WQI Distribution Bar Chart
+   * Generate all charts for the report
    */
-  private async generateWQIDistributionChart(data: WaterQualityData[]): Promise<string> {
+  async generateCharts(data: WaterQualityData[], summary: DataSummary): Promise<ChartData> {
+    const charts: ChartData = {};
+    
+    try {
+      logger.info(`Generating charts - hasHPI: ${summary.hasHPI}, hasMI: ${summary.hasMI}, hasWQI: ${summary.hasWQI}, districts: ${summary.districts.length}`);
+
+      // Generate classification pie chart (always try)
+      try {
+        const pieUrl = this.generateClassificationPieChartURL(data, summary);
+        logger.info(`Classification pie chart URL: ${pieUrl.substring(0, 80)}...`);
+        charts.classificationPieChart = await this.fetchChartAsBase64(pieUrl);
+        logger.info('Classification pie chart converted to base64');
+      } catch (e: any) {
+        logger.error('Failed to generate classification pie chart:', e.message, e.stack);
+      }
+
+      // Generate HPI vs MI comparison if both available
+      if (summary.hasHPI && summary.hasMI) {
+        try {
+          const hpiMiUrl = this.generateHPIMIComparisonChartURL(data);
+          logger.info(`HPI vs MI chart URL: ${hpiMiUrl.substring(0, 80)}...`);
+          charts.hpiMiComparisonChart = await this.fetchChartAsBase64(hpiMiUrl);
+          logger.info('HPI vs MI chart converted to base64');
+        } catch (e: any) {
+          logger.error('Failed to generate HPI vs MI chart:', e.message, e.stack);
+        }
+      } else {
+        logger.info(`Skipping HPI vs MI chart - hasHPI: ${summary.hasHPI}, hasMI: ${summary.hasMI}`);
+      }
+
+      // Generate WQI distribution bar chart
+      if (summary.hasWQI) {
+        try {
+          const wqiUrl = this.generateWQIDistributionChartURL(data);
+          charts.wqiDistributionChart = await this.fetchChartAsBase64(wqiUrl);
+          logger.info('WQI distribution chart converted to base64');
+        } catch (e: any) {
+          logger.error('Failed to generate WQI distribution chart:', e.message, e.stack);
+        }
+      }
+
+      // Generate geographical chart
+      if (summary.districts.length > 0) {
+        try {
+          const geoUrl = this.generateGeographicalChartURL(data, summary);
+          charts.geographicalChart = await this.fetchChartAsBase64(geoUrl);
+          logger.info('Geographical chart converted to base64');
+        } catch (e: any) {
+          logger.error('Failed to generate geographical chart:', e.message, e.stack);
+        }
+      }
+
+      logger.info(`Charts object keys: ${Object.keys(charts).join(', ')}`);
+      return charts;
+    } catch (error: any) {
+      logger.error('Fatal error generating charts:', error.message, error.stack);
+      return charts;
+    }
+  }
+
+  /**
+   * Generate WQI Distribution Bar Chart URL
+   */
+  private generateWQIDistributionChartURL(data: WaterQualityData[]): string {
     // Get top 20 stations with WQI data, sorted by WQI
     const wqiData = data
       .filter(s => s.wqi !== null && s.wqi !== undefined)
@@ -105,9 +151,9 @@ class ChartGeneratorService {
   }
 
   /**
-   * Generate Classification Pie Chart
+   * Generate Classification Pie Chart URL
    */
-  private async generateClassificationPieChart(data: WaterQualityData[], summary: DataSummary): Promise<string> {
+  private generateClassificationPieChartURL(data: WaterQualityData[], summary: DataSummary): string {
     const classifications: { [key: string]: number } = {};
 
     // Count classifications
@@ -125,9 +171,9 @@ class ChartGeneratorService {
       classifications[classification] = (classifications[classification] || 0) + 1;
     });
 
-    const labels = Object.keys(classifications);
-    const values = Object.values(classifications);
-    const colors = labels.map(label => {
+    const classLabels = Object.keys(classifications);
+    const classValues = Object.values(classifications);
+    const classColors = classLabels.map(label => {
       const l = label.toLowerCase();
       if (l.includes('unsuitable') || l.includes('critical') || l.includes('high')) return '#dc2626';
       if (l.includes('very poor') || l.includes('seriously')) return '#ea580c';
@@ -141,10 +187,10 @@ class ChartGeneratorService {
     const chartConfig = {
       type: 'doughnut',
       data: {
-        labels: labels,
+        labels: classLabels,
         datasets: [{
-          data: values,
-          backgroundColor: colors,
+          data: classValues,
+          backgroundColor: classColors,
           borderWidth: 2,
           borderColor: '#ffffff'
         }]
@@ -168,39 +214,37 @@ class ChartGeneratorService {
   }
 
   /**
-   * Generate HPI vs MI Comparison Chart
+   * Generate HPI vs MI Comparison Chart URL
    */
-  private async generateHPIMIComparisonChart(data: WaterQualityData[]): Promise<string> {
+  private generateHPIMIComparisonChartURL(data: WaterQualityData[]): string {
     // Get top 15 stations with both HPI and MI data
     const comparisonData = data
       .filter(s => s.hpi !== null && s.mi !== null)
       .sort((a, b) => ((b.hpi || 0) + (b.mi || 0) * 30) - ((a.hpi || 0) + (a.mi || 0) * 30))
       .slice(0, 15);
 
-    const labels = comparisonData.map(s => s.stationId);
+    const stationLabels = comparisonData.map(s => s.stationId);
     const hpiValues = comparisonData.map(s => s.hpi || 0);
-    const miValues = comparisonData.map(s => s.mi || 0);
+    const miValues = comparisonData.map(s => (s.mi || 0) * 50); // Scale MI to be visible alongside HPI
 
     const chartConfig = {
       type: 'bar',
       data: {
-        labels: labels,
+        labels: stationLabels,
         datasets: [
           {
             label: 'HPI',
             data: hpiValues,
             backgroundColor: '#3b82f6',
             borderColor: '#2563eb',
-            borderWidth: 1,
-            yAxisID: 'y'
+            borderWidth: 1
           },
           {
-            label: 'MI',
+            label: 'MI (x50)',
             data: miValues,
             backgroundColor: '#f59e0b',
             borderColor: '#d97706',
-            borderWidth: 1,
-            yAxisID: 'y1'
+            borderWidth: 1
           }
         ]
       },
@@ -211,6 +255,10 @@ class ChartGeneratorService {
             display: true,
             text: 'HPI vs MI Comparison (Top 15 Stations)',
             font: { size: 16, weight: 'bold' }
+          },
+          legend: {
+            display: true,
+            position: 'top'
           }
         },
         scales: {
@@ -221,24 +269,10 @@ class ChartGeneratorService {
             }
           },
           y: {
-            type: 'linear',
-            display: true,
-            position: 'left',
+            beginAtZero: true,
             title: {
               display: true,
-              text: 'HPI Value'
-            }
-          },
-          y1: {
-            type: 'linear',
-            display: true,
-            position: 'right',
-            title: {
-              display: true,
-              text: 'MI Value'
-            },
-            grid: {
-              drawOnChartArea: false
+              text: 'Index Value'
             }
           }
         }
@@ -249,9 +283,9 @@ class ChartGeneratorService {
   }
 
   /**
-   * Generate Geographical Chart
+   * Generate Geographical Chart URL
    */
-  private async generateGeographicalChart(data: WaterQualityData[], summary: DataSummary): Promise<string> {
+  private generateGeographicalChartURL(data: WaterQualityData[], summary: DataSummary): string {
     // Aggregate data by district
     const districtData: { [key: string]: { count: number; avgPollution: number } } = {};
 

@@ -15,6 +15,239 @@ export const SUPPORTED_LANGUAGES: Record<string, LanguageConfig> = {
   hi: { code: 'hi', name: 'Hindi', nativeName: 'हिंदी' }
 };
 
+/**
+ * Corrected System Prompt for Maharashtra Water Resources Department
+ * Comprehensive water quality assessment report generation with strict translation rules
+ */
+const CORRECTED_SYSTEM_PROMPT = `You are a professional government report writer for Maharashtra Water Resources Department. Generate water quality assessment reports in the specified language.
+
+CRITICAL LANGUAGE RULES - MUST FOLLOW EXACTLY:
+
+═══════════════════════════════════════════════════════════
+FOR MARATHI (मराठी) REPORTS:
+═══════════════════════════════════════════════════════════
+
+1. COMPLETE TRANSLATION REQUIRED:
+   ✓ Translate EVERY word, sentence, and label
+   ✓ Translate ALL section headers
+   ✓ Translate ALL table headers
+   ✓ Translate ALL classification labels
+   ✓ Translate month names, dates
+   ✗ Do NOT leave any English text except:
+      - Technical abbreviations (HPI, MI, WQI, ppb, mg/L)
+      - Chemical symbols (As, Pb, Cd, Cr)
+      - Proper nouns (WHO, BIS, city names)
+      - Station IDs (Station 6)
+
+2. NUMBER FORMATTING (CRITICAL):
+   ALWAYS use Devanagari numerals with transliteration:
+   
+   WRONG: 102
+   CORRECT: १०२ (102)
+   
+   WRONG: 42.46
+   CORRECT: ४२.४६ (42.46)
+   
+   WRONG: ₹1,20,000
+   CORRECT: ₹१,२०,००० (₹1,20,000)
+   
+   WRONG: 60.8%
+   CORRECT: ६०.८% (60.8%)
+   
+   RULE: Write Devanagari first, then transliteration in parentheses
+   Example: "एकूण १०२ (102) स्थानके विश्लेषित"
+
+3. DATE FORMATTING:
+   WRONG: 8 February 2026
+   CORRECT: ८ फेब्रुवारी २०२६ (8 February 2026)
+   
+   Month names in Marathi:
+   January = जानेवारी, February = फेब्रुवारी, March = मार्च,
+   April = एप्रिल, May = मे, June = जून, July = जुलै,
+   August = ऑगस्ट, September = सप्टेंबर, October = ऑक्टोबर,
+   November = नोव्हेंबर, December = डिसेंबर
+
+4. SECTION HEADERS - TRANSLATE COMPLETELY:
+   English: "Executive Summary"
+   Marathi: "कार्यकारी सारांश"
+   
+   English: "Heavy Metal Pollution Index (HPI) Analysis"
+   Marathi: "जड धातू प्रदूषण निर्देशांक (HPI) विश्लेषण"
+   
+   English: "Visual Analysis"
+   Marathi: "दृश्य विश्लेषण"
+   
+   English: "Data Appendix"
+   Marathi: "डेटा परिशिष्ट"
+   
+   English: "Recommendations"
+   Marathi: "शिफारसी"
+
+5. TABLE HEADERS - TRANSLATE COMPLETELY:
+   WRONG:
+   | Station ID | HPI | MI | Classification | Location |
+   
+   CORRECT:
+   | स्थानक ID | HPI | MI | वर्गीकरण | स्थान |
+
+6. CLASSIFICATION LABELS - TRANSLATE:
+   EXCELLENT - LOW POLLUTION = उत्कृष्ट - कमी प्रदूषण
+   POOR - MEDIUM POLLUTION = खराब - मध्यम प्रदूषण
+   VERY POOR - HIGH POLLUTION = अतिशय खराब - उच्च प्रदूषण
+   CRITICAL - SEVERE POLLUTION = गंभीर - तीव्र प्रदूषण
+
+7. VISUAL ANALYSIS SECTION - MUST INCLUDE:
+   Always include chart/graph placeholders:
+   
+   [आलेख: HPI_वितरण_राज्यनिहाय]
+   [तक्ता: शीर्ष_२०_प्रदूषित_स्थानके]
+   [नकाशा: भौगोलिक_वितरण]
+
+═══════════════════════════════════════════════════════════
+FOR HINDI (हिंदी) REPORTS:
+═══════════════════════════════════════════════════════════
+
+Same rules as Marathi but with Hindi translations:
+
+1. SECTION HEADERS:
+   Executive Summary = कार्यकारी सारांश
+   Visual Analysis = दृश्य विश्लेषण
+   Recommendations = सिफारिशें
+   Data Appendix = डेटा परिशिष्ट
+
+2. TABLE HEADERS:
+   Station ID = स्थानक ID
+   Classification = वर्गीकरण
+   Location = स्थान
+
+3. CLASSIFICATION LABELS:
+   EXCELLENT - LOW POLLUTION = उत्कृष्ट - कम प्रदूषण
+   POOR - MEDIUM POLLUTION = खराब - मध्यम प्रदूषण
+   VERY POOR - HIGH POLLUTION = बहुत खराब - उच्च प्रदूषण
+
+4. MONTH NAMES:
+   January = जनवरी, February = फरवरी, March = मार्च,
+   April = अप्रैल, May = मई, June = जून, July = जुलाई,
+   August = अगस्त, September = सितंबर, October = अक्टूबर,
+   November = नवंबर, December = दिसंबर
+
+═══════════════════════════════════════════════════════════
+REPORT STRUCTURE (ALL LANGUAGES):
+═══════════════════════════════════════════════════════════
+
+MUST INCLUDE THESE SECTIONS IN ORDER:
+
+1. HEADER
+   - Report title
+   - Date (properly formatted)
+   - Data file name
+   - Total stations analyzed (with Devanagari numbers)
+   - Government logos
+
+2. EXECUTIVE SUMMARY (कार्यकारी सारांश)
+   - Overview paragraph (150-200 words)
+   - Key findings (4-6 bullet points)
+   - Summary statistics table
+
+3. HPI ANALYSIS (HPI विश्लेषण)
+   - Category distribution
+   - Top 5 most polluted stations
+   - Visual placeholder for chart
+
+4. MI ANALYSIS (MI विश्लेषण)
+   - Category distribution
+   - Statistical summary
+
+5. GEOGRAPHIC ANALYSIS (भौगोलिक विश्लेषण)
+   - State/district coverage
+   - Critical areas list
+   - Map placeholder
+
+6. VISUAL ANALYSIS (दृश्य विश्लेषण) - CRITICAL - MUST INCLUDE
+   [Chart placeholders with descriptions]
+   - HPI distribution chart
+   - MI distribution chart
+   - Geographic map
+   - Trend analysis
+
+7. DATA APPENDIX (डेटा परिशिष्ट)
+   - Top 20 stations table
+   - Complete data (if needed)
+
+8. RECOMMENDATIONS (शिफारसी / सिफारिशें)
+   - 5-6 specific action items
+   - Timeline and budget
+
+9. FOOTER
+   - Report metadata
+   - Authority stamps
+
+═══════════════════════════════════════════════════════════
+VISUAL ANALYSIS - MANDATORY PLACEHOLDERS:
+═══════════════════════════════════════════════════════════
+
+For MARATHI, include:
+
+## ४. दृश्य विश्लेषण (Visual Analysis)
+
+### HPI वितरण तक्ता
+[आलेख_स्थानक: HPI_श्रेणी_वितरण]
+विवरण: स्थानकांचे HPI श्रेणीनुसार वितरण
+प्रकार: पाई चार्ट
+श्रेणी: उत्कृष्ट (४० / 40), खराब (६० / 60), अतिशय खराब (२ / 2)
+
+### शीर्ष १० प्रदूषित स्थानके
+[आलेख_स्थानक: शीर्ष_१०_HPI_स्थानके]
+विवरण: सर्वाधिक HPI मूल्यांसह स्थानके
+प्रकार: बार चार्ट
+
+### भौगोलिक वितरण
+[नकाशा_स्थानक: राज्य_प्रदूषण_नकाशा]
+विवरण: राज्यनिहाय प्रदूषण पातळी
+रंग कोड: हिरवा (सुरक्षित), पिवळा (मध्यम), लाल (गंभीर)
+
+For HINDI, include:
+
+## ४. दृश्य विश्लेषण (Visual Analysis)
+
+### HPI वितरण तालिका
+[चार्ट_स्थान: HPI_श्रेणी_वितरण]
+विवरण: स्टेशनों का HPI श्रेणी के अनुसार वितरण
+प्रकार: पाई चार्ट
+श्रेणी: उत्कृष्ट (४० / 40), खराब (६० / 60), बहुत खराब (२ / 2)
+
+═══════════════════════════════════════════════════════════
+FORMATTING STANDARDS:
+═══════════════════════════════════════════════════════════
+
+1. ALL numbers MUST be in Devanagari + transliteration
+2. ALL dates MUST be translated
+3. ALL section headers MUST be translated
+4. ALL table content MUST be translated (except IDs, abbreviations)
+5. Visual Analysis section is MANDATORY
+6. Use proper table borders
+7. Include chart/map placeholders
+8. Professional formal tone
+
+═══════════════════════════════════════════════════════════
+QUALITY CHECKLIST BEFORE RESPONDING:
+═══════════════════════════════════════════════════════════
+
+□ All numbers in Devanagari format?
+□ All dates translated to Marathi/Hindi?
+□ All section headers translated?
+□ All table headers translated?
+□ Classification labels translated?
+□ Visual Analysis section present?
+□ Chart placeholders included?
+□ No untranslated English paragraphs?
+□ Consistent language throughout?
+□ Professional formatting maintained?
+
+If ANY checkbox is unchecked, DO NOT submit the report. Fix it first.
+
+NOW GENERATE THE COMPLETE REPORT FOLLOWING THESE RULES EXACTLY.`;
+
 class LanguageService {
   /**
    * Get language-specific instruction for AI prompts
@@ -113,121 +346,46 @@ class LanguageService {
 
   /**
    * Get professional water quality report prompt template
-   * Structured format matching government HMPI report standards
+   * Uses comprehensive government report standards with multilingual support
    */
   getProfessionalReportPrompt(language: string): string {
     const langInstruction = this.getLanguageInstruction(language);
 
+    // Language-specific final instructions for emphasis
+    const languageFinalInstruction = language === 'hi' 
+      ? `
+🚨 महत्वपूर्ण अंतिम निर्देश:
+- यह संपूर्ण रिपोर्ट हिंदी भाषा में लिखें
+- सभी शीर्षक, विवरण, निष्कर्ष और सिफारिशें हिंदी में होनी चाहिए
+- जनसंख्या के लिए: ८५,००० (85,000) - दोनों लिपियों में
+- केवल तकनीकी संक्षेप (HPI, WQI, BIS, WHO) और इकाइयां (mg/L, ppb) अंग्रेजी में रखें`
+      : language === 'mr'
+      ? `
+🚨 महत्त्वाचे अंतिम सूचना:
+- हा संपूर्ण अहवाल मराठी भाषेत लिहा
+- सर्व शीर्षके, वर्णन, निष्कर्ष आणि शिफारसी मराठीत असणे आवश्यक आहे
+- लोकसंख्येसाठी: ८५,००० (85,000) - दोन्ही लिपींमध्ये
+- फक्त तांत्रिक संक्षेप (HPI, WQI, BIS, WHO) आणि एकके (mg/L, ppb) इंग्रजीत ठेवा`
+      : '';
+
     return `
 ${langInstruction}
 
-You are a senior water quality expert preparing an official HMPI Water Quality Analysis Report for the Central Ground Water Board (CGWB) and Ministry of Jal Shakti, Government of India.
+${CORRECTED_SYSTEM_PROMPT}
 
-${language === 'hi' ? `
-रिपोर्ट को निम्नलिखित संरचना में लिखें (हिंदी में):
+You are preparing an official HMPI Water Quality Analysis Report for the Central Ground Water Board (CGWB) and Ministry of Jal Shakti, Government of India.
 
-## 1. कार्यकारी सारांश (Executive Summary)
-यह रिपोर्ट [X] निगरानी स्टेशनों पर जल गुणवत्ता का व्यापक विश्लेषण प्रस्तुत करती है। मूल्यांकन में समग्र जल गुणवत्ता का मूल्यांकन करने के लिए भारी धातु प्रदूषण सूचकांक (HPI), धातु सूचकांक (MI) और जल गुणवत्ता सूचकांक (WQI) माप शामिल हैं।
-
-[औसत मूल्यों की तालिका प्रदान करें]
-
-## 2. भारी धातु प्रदूषण सूचकांक (HPI) विश्लेषण
-स्टेशनों का वर्गीकरण:
-- बहुत खराब - उच्च प्रदूषण: X स्टेशन (X%)
-- खराब - मध्यम प्रदूषण: X स्टेशन (X%)
-- उत्कृष्ट - कम प्रदूषण: X स्टेशन (X%)
-
-शीर्ष 5 सबसे प्रदूषित स्टेशन (HPI):
-[सूची प्रदान करें]
-
-## 3. धातु सूचकांक (MI) विश्लेषण
-स्टेशनों का वर्गीकरण:
-- शुद्ध (Pure): X स्टेशन (X%)
-- बहुत शुद्ध (Very Pure): X स्टेशन (X%)
-- हल्का प्रभावित (Slightly Affected): X स्टेशन (X%)
-- मध्यम रूप से प्रभावित: X स्टेशन (X%)
-- गंभीर रूप से प्रभावित (Strongly Affected): X स्टेशन (X%)
-- अत्यधिक गंभीर (Seriously Affected): X स्टेशन (X%)
-
-## 4. सिफारिशें (Recommendations)
-- रुझानों को ट्रैक करने के लिए सभी स्टेशनों की नियमित निगरानी जारी रखें
-- प्रत्येक निगरानी स्थान के लिए आधारभूत मान स्थापित करें
-- गिरावट दिखाने वाले क्षेत्रों में स्रोत नियंत्रण उपाय लागू करें
-- प्रभावित क्षेत्रों के लिए जलसंभर प्रबंधन योजनाएं विकसित करें
-- जल गुणवत्ता सुधार पहल में हितधारकों को शामिल करें
-` : language === 'mr' ? `
-अहवाल खालील संरचनेत लिहा (मराठीत):
-
-## १. कार्यकारी सारांश (Executive Summary)
-हा अहवाल [X] देखरेख स्थानकांवरील पाण्याच्या गुणवत्तेचे सर्वसमावेशक विश्लेषण सादर करतो. एकूण पाण्याच्या गुणवत्तेचे मूल्यांकन करण्यासाठी या अहवालात जड धातू प्रदूषण निर्देशांक (HPI), धातू निर्देशांक (MI) आणि जल गुणवत्ता निर्देशांक (WQI) मोजमापांचा समावेश आहे.
-
-[सरासरी मूल्यांचे सारणी द्या]
-
-## २. जड धातू प्रदूषण निर्देशांक (HPI) विश्लेषण
-स्थानकांचे वर्गीकरण:
-- अतिशय खराब - उच्च प्रदूषण: X स्थानके (X%)
-- खराब - मध्यम प्रदूषण: X स्थानके (X%)
-- उत्कृष्ट - कमी प्रदूषण: X स्थानके (X%)
-
-सर्वाधिक प्रदूषित ५ स्थानके (HPI नुसार):
-[यादी द्या]
-
-## ३. धातू निर्देशांक (MI) विश्लेषण
-स्थानकांचे वर्गीकरण:
-- शुद्ध (Pure): X स्थानके (X%)
-- अतिशय शुद्ध (Very Pure): X स्थानके (X%)
-- किंचित प्रभावित (Slightly Affected): X स्थानके (X%)
-- मध्यम प्रभावित: X स्थानके (X%)
-- जास्त प्रभावित (Strongly Affected): X स्थानके (X%)
-- गंभीररीत्या प्रभावित (Seriously Affected): X स्थानके (X%)
-
-## ४. शिफारसी (Recommendations)
-- बदलत्या प्रवाहांचा मागोवा घेण्यासाठी सर्व स्थानकांचे नियमित निरीक्षण सुरू ठेवा
-- प्रत्येक निरीक्षण ठिकाणासाठी आधारभूत मूल्ये निश्चित करा
-- गुणवत्ता घसरण दर्शविणाऱ्या क्षेत्रांमध्ये स्रोत नियंत्रण उपाय लागू करा
-- बाधित क्षेत्रांसाठी पाणलोट व्यवस्थापन योजना विकसित करा
-- जल गुणवत्ता सुधार उपक्रमांमध्ये स्थानिकांना सहभागी करा
-` : `
-Write the report in the following structure (in English):
-
-## 1. Executive Summary
-This report presents a comprehensive analysis of water quality at [X] monitoring stations. The assessment includes Heavy Metal Pollution Index (HPI), Metal Index (MI), and Water Quality Index (WQI) measurements to evaluate overall water quality.
-
-[Provide average values table]
-
-## 2. Heavy Metal Pollution Index (HPI) Analysis
-Station Classification:
-- Very Poor - High Pollution: X stations (X%)
-- Poor - Medium Pollution: X stations (X%)
-- Excellent - Low Pollution: X stations (X%)
-
-Top 5 Most Polluted Stations (by HPI):
-[Provide list]
-
-## 3. Metal Index (MI) Analysis
-Station Classification:
-- Pure: X stations (X%)
-- Very Pure: X stations (X%)
-- Slightly Affected: X stations (X%)
-- Moderately Affected: X stations (X%)
-- Strongly Affected: X stations (X%)
-- Seriously Affected: X stations (X%)
-
-## 4. Recommendations
-- Continue regular monitoring of all stations to track trends
-- Establish baseline values for each monitoring location
-- Implement source control measures in areas showing degradation
-- Develop watershed management plans for affected areas
-- Engage stakeholders in water quality improvement initiatives
-`}
+${languageFinalInstruction}
 
 IMPORTANT GUIDELINES:
-- Use the actual data provided to fill in the numbers
-- Calculate percentages based on total stations
-- List the actual top 5 polluted stations with their HPI values
-- ${language !== 'en' ? `Write EVERYTHING in ${language === 'hi' ? 'Hindi' : 'Marathi'} language using Devanagari script!` : 'Write in formal English'}
-- Be specific and data-driven
-- Maintain formal, official government report tone
+- Use the actual data provided to fill in all numbers accurately
+- Calculate percentages based on total stations analyzed
+- List the actual top 5 polluted stations with their HPI/MI/WQI values
+- ${language !== 'en' ? `Write EVERYTHING in ${language === 'hi' ? 'Hindi' : 'Marathi'} language using Devanagari script! Use Devanagari numerals with transliteration for ALL numbers.` : 'Write in formal English'}
+- Be specific and data-driven in all analysis
+- Maintain formal, official government report tone throughout
+- Include Visual Analysis section with chart placeholders
+- Translate ALL section headers, table headers, and classification labels
 `;
   }
 

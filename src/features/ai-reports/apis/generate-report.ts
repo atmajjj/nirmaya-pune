@@ -131,6 +131,15 @@ const handler = asyncHandler(async (req: Request, res: Response) => {
       const avgMI = summary.avgMI !== null ? summary.avgMI : 0;
       const avgWQI = summary.avgWQI !== null ? summary.avgWQI : 0;
       
+      // Helper for Devanagari number formatting
+      const formatNum = (num: number, decimals: number = 2): string => {
+        const arabicNum = num.toFixed(decimals);
+        if (language === 'en') return arabicNum;
+        const devanagariDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+        const devanagariNum = arabicNum.replace(/[0-9]/g, (d) => devanagariDigits[parseInt(d)]);
+        return `${devanagariNum} (${arabicNum})`;
+      };
+      
       // Identify critical stations for fallback report
       const criticalStationsList = data
         .filter(station => {
@@ -154,31 +163,84 @@ const handler = asyncHandler(async (req: Request, res: Response) => {
         .map(station => station.stationId)
         .slice(0, 20); // Top 20 critical stations
       
-      insights = {
-        executiveSummary: `This comprehensive water quality analysis covers ${summary.totalStations} monitoring stations. The assessment reveals ${summary.criticalStations} stations (${((summary.criticalStations / summary.totalStations) * 100).toFixed(1)}%) with critical pollution levels requiring immediate intervention. Average HPI: ${avgHPI.toFixed(2)}, MI: ${avgMI.toFixed(2)}, WQI: ${avgWQI.toFixed(2)}.`,
-        keyFindings: [
-          `${summary.criticalStations} of ${summary.totalStations} stations show critical pollution levels`,
-          `Heavy metal contamination detected across ${summary.totalStations} monitoring locations`,
-          `Average Heavy Metal Pollution Index (HPI): ${avgHPI.toFixed(2)} - ${avgHPI > 100 ? 'Critical' : avgHPI > 50 ? 'Moderate' : 'Low'} pollution`,
-          `Metal Index (MI) ranges from ${minMI.toFixed(2)} to ${maxMI.toFixed(2)}`,
-          `Water Quality Index (WQI) average: ${avgWQI.toFixed(2)} - ${summary.criticalStations} stations unsuitable for consumption`
-        ],
-        geographicalAnalysis: `The analysis covers ${summary.states.length} state(s) and ${summary.districts.length} district(s) with varying pollution levels. Critical areas show HPI values above 100, indicating severe heavy metal contamination. Monitoring data spans ${summary.years.length > 0 ? `from ${Math.min(...summary.years)} to ${Math.max(...summary.years)}` : 'multiple time periods'}. Immediate remediation efforts are recommended for high-risk zones to protect public health.`,
-        criticalStations: criticalStationsList,
-        recommendations: [
-          'Implement immediate water treatment protocols for critical stations with HPI > 100',
-          'Conduct detailed source analysis to identify heavy metal contamination origins',
-          'Establish continuous real-time monitoring systems at high-risk locations',
-          `Prioritize remediation for ${summary.criticalStations} stations exceeding safety limits`,
-          'Strengthen regulatory compliance and regular testing frequency'
-        ]
-      };
+      // Multilingual fallback content
+      const hpiLevel = avgHPI > 100 ? 
+        (language === 'hi' ? 'गंभीर' : language === 'mr' ? 'गंभीर' : 'Critical') :
+        avgHPI > 50 ? 
+        (language === 'hi' ? 'मध्यम' : language === 'mr' ? 'मध्यम' : 'Moderate') :
+        (language === 'hi' ? 'कम' : language === 'mr' ? 'कमी' : 'Low');
+      
+      const yearRange = summary.years.length > 0 
+        ? `${Math.min(...summary.years)} - ${Math.max(...summary.years)}`
+        : (language === 'hi' ? 'विभिन्न समयावधि' : language === 'mr' ? 'विविध कालावधी' : 'multiple time periods');
+      
+      if (language === 'hi') {
+        insights = {
+          executiveSummary: `यह व्यापक जल गुणवत्ता विश्लेषण ${formatNum(summary.totalStations, 0)} निगरानी स्टेशनों को कवर करता है। मूल्यांकन से पता चलता है कि ${formatNum(summary.criticalStations, 0)} स्टेशन (${formatNum((summary.criticalStations / summary.totalStations) * 100, 1)}%) गंभीर प्रदूषण स्तर पर हैं जिन्हें तत्काल हस्तक्षेप की आवश्यकता है। औसत HPI: ${formatNum(avgHPI)}, MI: ${formatNum(avgMI)}, WQI: ${formatNum(avgWQI)}।`,
+          keyFindings: [
+            `${formatNum(summary.criticalStations, 0)} में से ${formatNum(summary.totalStations, 0)} स्टेशन गंभीर प्रदूषण स्तर दिखाते हैं`,
+            `${formatNum(summary.totalStations, 0)} निगरानी स्थानों पर भारी धातु संदूषण का पता चला`,
+            `औसत भारी धातु प्रदूषण सूचकांक (HPI): ${formatNum(avgHPI)} - ${hpiLevel} प्रदूषण`,
+            `धातु सूचकांक (MI) ${formatNum(minMI)} से ${formatNum(maxMI)} तक है`,
+            `जल गुणवत्ता सूचकांक (WQI) औसत: ${formatNum(avgWQI)} - ${formatNum(summary.criticalStations, 0)} स्टेशन उपभोग के लिए अनुपयुक्त`
+          ],
+          geographicalAnalysis: `विश्लेषण ${formatNum(summary.states.length, 0)} राज्यों और ${formatNum(summary.districts.length, 0)} जिलों को कवर करता है जिनमें विभिन्न प्रदूषण स्तर हैं। गंभीर क्षेत्रों में HPI मान १०० (100) से ऊपर हैं, जो गंभीर भारी धातु संदूषण का संकेत देते हैं। निगरानी डेटा ${yearRange} की अवधि में फैला है। सार्वजनिक स्वास्थ्य की रक्षा के लिए उच्च जोखिम वाले क्षेत्रों के लिए तत्काल उपचार प्रयासों की सिफारिश की जाती है।`,
+          criticalStations: criticalStationsList,
+          recommendations: [
+            `HPI > १०० (100) वाले गंभीर स्टेशनों के लिए तत्काल जल उपचार प्रोटोकॉल लागू करें`,
+            `भारी धातु संदूषण स्रोतों की पहचान के लिए विस्तृत स्रोत विश्लेषण करें`,
+            `उच्च जोखिम वाले स्थानों पर निरंतर रीयल-टाइम निगरानी प्रणाली स्थापित करें`,
+            `सुरक्षा सीमा से अधिक ${formatNum(summary.criticalStations, 0)} स्टेशनों के उपचार को प्राथमिकता दें`,
+            `नियामक अनुपालन और नियमित परीक्षण आवृत्ति को मजबूत करें`
+          ]
+        };
+      } else if (language === 'mr') {
+        insights = {
+          executiveSummary: `हे सर्वसमावेशक जल गुणवत्ता विश्लेषण ${formatNum(summary.totalStations, 0)} निरीक्षण स्थानकांना कव्हर करते. मूल्यांकनातून असे दिसून येते की ${formatNum(summary.criticalStations, 0)} स्थानके (${formatNum((summary.criticalStations / summary.totalStations) * 100, 1)}%) गंभीर प्रदूषण पातळीवर आहेत ज्यांना तात्काळ हस्तक्षेप आवश्यक आहे. सरासरी HPI: ${formatNum(avgHPI)}, MI: ${formatNum(avgMI)}, WQI: ${formatNum(avgWQI)}.`,
+          keyFindings: [
+            `${formatNum(summary.totalStations, 0)} पैकी ${formatNum(summary.criticalStations, 0)} स्थानके गंभीर प्रदूषण पातळी दर्शवतात`,
+            `${formatNum(summary.totalStations, 0)} निरीक्षण ठिकाणी जड धातू दूषण आढळले`,
+            `सरासरी जड धातू प्रदूषण निर्देशांक (HPI): ${formatNum(avgHPI)} - ${hpiLevel} प्रदूषण`,
+            `धातू निर्देशांक (MI) ${formatNum(minMI)} ते ${formatNum(maxMI)} पर्यंत आहे`,
+            `जल गुणवत्ता निर्देशांक (WQI) सरासरी: ${formatNum(avgWQI)} - ${formatNum(summary.criticalStations, 0)} स्थानके वापरासाठी अयोग्य`
+          ],
+          geographicalAnalysis: `विश्लेषण ${formatNum(summary.states.length, 0)} राज्ये आणि ${formatNum(summary.districts.length, 0)} जिल्ह्यांना विविध प्रदूषण पातळ्यांसह कव्हर करते. गंभीर क्षेत्रांमध्ये HPI मूल्ये १०० (100) च्या वर आहेत, जे गंभीर जड धातू दूषण दर्शवतात. निरीक्षण डेटा ${yearRange} कालावधीत पसरला आहे. सार्वजनिक आरोग्याच्या संरक्षणासाठी उच्च-जोखीम क्षेत्रांसाठी तात्काळ उपचार प्रयत्नांची शिफारस केली जाते.`,
+          criticalStations: criticalStationsList,
+          recommendations: [
+            `HPI > १०० (100) असलेल्या गंभीर स्थानकांसाठी तात्काळ जल उपचार प्रोटोकॉल लागू करा`,
+            `जड धातू दूषण स्त्रोत ओळखण्यासाठी तपशीलवार स्त्रोत विश्लेषण करा`,
+            `उच्च-जोखीम ठिकाणी सतत रिअल-टाइम निरीक्षण प्रणाली स्थापित करा`,
+            `सुरक्षा मर्यादेपेक्षा जास्त असलेल्या ${formatNum(summary.criticalStations, 0)} स्थानकांच्या उपचारांना प्राधान्य द्या`,
+            `नियामक अनुपालन आणि नियमित चाचणी वारंवारता मजबूत करा`
+          ]
+        };
+      } else {
+        insights = {
+          executiveSummary: `This comprehensive water quality analysis covers ${summary.totalStations} monitoring stations. The assessment reveals ${summary.criticalStations} stations (${((summary.criticalStations / summary.totalStations) * 100).toFixed(1)}%) with critical pollution levels requiring immediate intervention. Average HPI: ${avgHPI.toFixed(2)}, MI: ${avgMI.toFixed(2)}, WQI: ${avgWQI.toFixed(2)}.`,
+          keyFindings: [
+            `${summary.criticalStations} of ${summary.totalStations} stations show critical pollution levels`,
+            `Heavy metal contamination detected across ${summary.totalStations} monitoring locations`,
+            `Average Heavy Metal Pollution Index (HPI): ${avgHPI.toFixed(2)} - ${hpiLevel} pollution`,
+            `Metal Index (MI) ranges from ${minMI.toFixed(2)} to ${maxMI.toFixed(2)}`,
+            `Water Quality Index (WQI) average: ${avgWQI.toFixed(2)} - ${summary.criticalStations} stations unsuitable for consumption`
+          ],
+          geographicalAnalysis: `The analysis covers ${summary.states.length} state(s) and ${summary.districts.length} district(s) with varying pollution levels. Critical areas show HPI values above 100, indicating severe heavy metal contamination. Monitoring data spans ${yearRange}. Immediate remediation efforts are recommended for high-risk zones to protect public health.`,
+          criticalStations: criticalStationsList,
+          recommendations: [
+            'Implement immediate water treatment protocols for critical stations with HPI > 100',
+            'Conduct detailed source analysis to identify heavy metal contamination origins',
+            'Establish continuous real-time monitoring systems at high-risk locations',
+            `Prioritize remediation for ${summary.criticalStations} stations exceeding safety limits`,
+            'Strengthen regulatory compliance and regular testing frequency'
+          ]
+        };
+      }
     }
 
     // 6. Generate charts
     logger.info('Generating charts with QuickChart.io...');
     const charts = await chartGeneratorService.generateCharts(data, summary);
-    logger.info('Charts generated successfully');
+    logger.info(`Charts generated: pie=${!!charts.classificationPieChart}, hpiMi=${!!charts.hpiMiComparisonChart}, wqi=${!!charts.wqiDistributionChart}, geo=${!!charts.geographicalChart}`);
 
     // 7. Generate HTML report
     logger.info('Generating HTML report template...');
