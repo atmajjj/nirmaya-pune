@@ -2,7 +2,6 @@ import { parseDataSourceFile } from '../utils/file-parser';
 import { updateDataSourceStatus, findDataSourceById, updateDataSource } from '../shared/queries';
 import { logger } from '../../../utils/logger';
 import { downloadAsBuffer } from '../../../utils/s3Upload';
-import { autoCalculateDataSource } from './auto-calculation.service';
 import { indexDataSourceForChatbot } from './chatbot-indexer.service';
 
 /**
@@ -59,25 +58,14 @@ export async function processDataSourceFile(dataSourceId: number): Promise<void>
       logger.info(`Data source ${dataSourceId} processed successfully`);
       logger.info(`Extracted: ${parseResult.metadata?.total_rows} rows, ${parseResult.metadata?.column_count} columns`);
       
-      // 🚀 AUTO-CALCULATION: Trigger automatic calculation for this data source
+      // � CHATBOT INDEX: Index data source for chatbot RAG
       // Only if file has data rows
       if (metadataToStore.total_rows && metadataToStore.total_rows > 0) {
-        logger.info(`🤖 Triggering auto-calculation for data source ${dataSourceId}...`);
-        
-        // Run in background - don't wait
-        setImmediate(() => {
-          autoCalculateDataSource(dataSourceId, dataSource.uploaded_by).catch(error => {
-            logger.error(`Auto-calculation background task failed for data source ${dataSourceId}:`, error);
-          });
-        });
-
-        // 📚 CHATBOT INDEX: Index data source for chatbot RAG
-        // Run in background - don't wait
         logger.info(`📚 Triggering chatbot indexing for data source ${dataSourceId}...`);
         setImmediate(() => {
           indexDataSourceForChatbot(
             dataSourceId,
-            dataSource.file_name,
+            dataSource.filename,
             dataSource.file_path,
             dataSource.file_type as 'csv' | 'xlsx' | 'xls'
           ).then(result => {
@@ -86,12 +74,12 @@ export async function processDataSourceFile(dataSourceId: number): Promise<void>
             } else {
               logger.error(`❌ Chatbot indexing failed for data source ${dataSourceId}: ${result.error}`);
             }
-          }).catch(error => {
+          }).catch((error: Error) => {
             logger.error(`Chatbot indexing error for data source ${dataSourceId}:`, error);
           });
         });
       } else {
-        logger.info(`Skipping auto-calculation for data source ${dataSourceId} (no data rows)`);
+        logger.info(`Skipping chatbot indexing for data source ${dataSourceId} (no data rows)`);
       }
       
     } catch (error: any) {
