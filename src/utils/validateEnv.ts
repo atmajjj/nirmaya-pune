@@ -57,8 +57,11 @@ export const validateEnv = () => {
     // File upload configuration
     ALLOWED_FILE_TYPES: str({ default: 'application/pdf,text/plain,text/markdown,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
 
-    // Chatbot - Groq LLM
-    GROQ_API_KEY: str({ desc: 'Groq API key for LLM' }),
+    // Chatbot - OpenAI LLM
+    OPENAI_API_KEY: str({ desc: 'OpenAI API key for LLM' }),
+
+    // Chatbot - Groq LLM (kept as fallback)
+    GROQ_API_KEY: str({ desc: 'Groq API key for LLM', default: '' }),
 
     // Chatbot - Pinecone Vector DB
     PINECONE_API_KEY: str({ desc: 'Pinecone API key for vector storage' }),

@@ -1,13 +1,13 @@
 /**
  * Chat Service
  *
- * Handles chat interactions with the Groq LLM:
+ * Handles chat interactions with OpenAI LLM:
  * - System prompt generation
  * - Context injection
  * - Response generation
  */
 
-import { createGroq } from '@ai-sdk/groq';
+import { createOpenAI } from '@ai-sdk/openai';
 import { generateText } from 'ai';
 import { logger } from '../../../utils/logger';
 import HttpException from '../../../utils/httpException';
@@ -18,9 +18,9 @@ import { MessageSource } from '../shared/interface';
 
 const { llm: llmConfig, chat: chatConfig } = chatbotConfig;
 
-// Initialize Groq client
-const groq = createGroq({
-  apiKey: config.GROQ_API_KEY,
+// Initialize OpenAI client
+const openai = createOpenAI({
+  apiKey: config.OPENAI_API_KEY,
 });
 
 /**
@@ -41,7 +41,20 @@ export async function generateChatResponse(
     
     if (!documentsExist) {
       return {
-        message: "I don't have any documents to reference yet. Please ask an administrator to upload some documents first, and then I'll be able to help answer your questions based on that content.",
+        message: `Hello! I'm **NIRA**, your Nirmaya Intelligent Research Assistant. 🌊
+
+I specialize in groundwater quality analysis and can help you with:
+- **Water Quality Indices**: HPI, MI, WQI calculations and interpretations
+- **Heavy Metal Analysis**: Arsenic, Lead, Fluoride, and other contaminant levels
+- **Health Impacts**: Understanding how water quality affects public health
+- **Platform Features**: Data upload, reports, GeoMap visualization
+
+Currently, no documents have been uploaded to my knowledge base. However, I can still answer general questions about:
+- Water quality standards (BIS/WHO guidelines)
+- Heavy metal pollution and its effects
+- Nirmaya platform features and usage
+
+How can I assist you today?`,
         sources: [],
       };
     }
@@ -51,6 +64,9 @@ export async function generateChatResponse(
 
     // Build context from search results
     const context = buildContextFromResults(searchResults);
+    
+    // Debug: Log context being sent to LLM
+    logger.info(`📄 Context for LLM (${context.length} chars): "${context.substring(0, 200)}..."`);
 
     // Extract source references
     const sources = extractSourceReferences(searchResults);
@@ -61,9 +77,9 @@ export async function generateChatResponse(
     // Build messages array for LLM
     const messages = buildMessagesArray(systemPrompt, conversationHistory, userMessage);
 
-    // Call Groq LLM
+    // Call OpenAI LLM
     const response = await generateText({
-      model: groq(llmConfig.defaultModel),
+      model: openai(llmConfig.defaultModel),
       messages,
       maxTokens: llmConfig.maxTokens,
       temperature: llmConfig.temperature,
@@ -94,16 +110,23 @@ export async function generateChatResponse(
  */
 function buildSystemPrompt(context: string): string {
   if (!context || context.trim().length === 0) {
-    return `You are NIRA AI, a helpful assistant for the Nirmaya platform. 
+    return `You are NIRA (Nirmaya Intelligent Research Assistant), an expert AI assistant for the Nirmaya groundwater quality monitoring platform.
 
-I couldn't find any relevant information in the uploaded documents for this query. 
+No specific document context was found for this query. However, you can still help using your expertise in:
+- Water quality analysis (HPI, MI, WQI indices)
+- Groundwater contamination and heavy metals (As, Pb, Cd, Cr, F, etc.)
+- Indian water quality standards (BIS IS 10500:2012, WHO guidelines)
+- Health impacts of water contamination
+- Nirmaya platform features and usage
 
-Please let the user know that:
-1. Their question may not be covered in the available documents
-2. They can try rephrasing their question
-3. An administrator may need to upload more relevant documents
+Guidelines for this response:
+1. Use your general knowledge about water quality and groundwater science
+2. Provide accurate, helpful information
+3. Recommend consulting local water authorities for specific concerns
+4. Guide users to upload relevant documents for more specific answers
+5. Stay focused on water quality and Nirmaya-related topics
 
-Be helpful and professional in your response.`;
+Be professional, scientific, and helpful. Prioritize public health in your advice.`;
   }
 
   return chatbotConfig.systemPrompt.replace('{context}', context);

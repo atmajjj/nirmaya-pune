@@ -6,6 +6,7 @@ import { ResponseFormatter } from '../../../utils/responseFormatter';
 import { asyncHandler } from '../../../utils/controllerHelpers';
 import HttpException from '../../../utils/httpException';
 import { findDataSourceById, deleteDataSource } from '../shared/queries';
+import { removeDataSourceFromChatbot } from '../services/chatbot-indexer.service';
 
 const paramsSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -28,6 +29,11 @@ async function removeDataSource(id: number, userId: number, userRole: string): P
   if (dataSource.status === 'processing') {
     throw new HttpException(400, 'Cannot delete a data source that is currently being processed');
   }
+
+  // Remove from chatbot index (background, don't wait)
+  removeDataSourceFromChatbot(id).catch(() => {
+    // Ignore errors - index cleanup is best-effort
+  });
 
   await deleteDataSource(id, userId);
 }
