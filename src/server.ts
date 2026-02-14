@@ -12,6 +12,7 @@ import DataSourcesRoute from './features/data-sources';
 import AdminStatsRoute from './features/admin-stats';
 import StandardsRoute from './features/standards';
 import PolicymakerRoute from './features/policymaker';
+import SmsAlertsRoute from './features/sms-alerts';
 import { connectWithRetry, pool } from './database/drizzle';
 // import { redisClient, testRedisConnection } from './utils/redis';
 import { setupGracefulShutdown } from './utils/gracefulShutdown';
@@ -46,6 +47,7 @@ async function bootstrap() {
       new DataSourcesRoute(),
       new StandardsRoute(),
       new PolicymakerRoute(),
+      new SmsAlertsRoute(),
     ]);
 
     // Initialize Telegram bot after app is created

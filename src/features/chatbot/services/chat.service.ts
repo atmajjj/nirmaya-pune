@@ -1,14 +1,12 @@
 /**
  * Chat Service
  *
- * Handles chat interactions with the Groq LLM:
+ * Handles chat interactions with OpenAI LLM:
  * - System prompt generation
  * - Context injection
  * - Response generation
  */
 
-import { createGroq } from '@ai-sdk/groq';
-import { generateText } from 'ai';
 import { logger } from '../../../utils/logger';
 import HttpException from '../../../utils/httpException';
 import { config } from '../../../utils/validateEnv';
@@ -18,10 +16,54 @@ import { MessageSource } from '../shared/interface';
 
 const { llm: llmConfig, chat: chatConfig } = chatbotConfig;
 
-// Initialize Groq client
-const groq = createGroq({
-  apiKey: config.GROQ_API_KEY,
-});
+type ChatCompletionMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+
+const PROVIDER_BASE_URLS: Record<string, string> = {
+  openai: 'https://api.openai.com/v1',
+  groq: 'https://api.groq.com/openai/v1',
+};
+
+async function callChatCompletions(params: {
+  provider: 'openai' | 'groq';
+  apiKey: string;
+  model: string;
+  messages: ChatCompletionMessage[];
+  temperature: number;
+  maxTokens: number;
+}): Promise<string> {
+  const baseUrl = PROVIDER_BASE_URLS[params.provider];
+  if (!baseUrl) {
+    throw new Error(`Unsupported LLM provider: ${params.provider}`);
+  }
+
+  const response = await fetch(`${baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${params.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: params.model,
+      messages: params.messages,
+      temperature: params.temperature,
+      max_tokens: params.maxTokens,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({})) as { error?: { message?: string } };
+    const message = errorBody?.error?.message || `LLM request failed with ${response.status}`;
+    throw new Error(message);
+  }
+
+  const data = await response.json() as { choices?: { message?: { content?: string } }[] };
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) {
+    throw new Error('LLM returned an empty response');
+  }
+
+  return content as string;
+}
 
 /**
  * Generate a chat response based on user message and context
@@ -41,7 +83,20 @@ export async function generateChatResponse(
     
     if (!documentsExist) {
       return {
-        message: "I don't have any documents to reference yet. Please ask an administrator to upload some documents first, and then I'll be able to help answer your questions based on that content.",
+        message: `Hello! I'm **NIRA**, your Nirmaya Intelligent Research Assistant. 🌊
+
+I specialize in groundwater quality analysis and can help you with:
+- **Water Quality Indices**: HPI, MI, WQI calculations and interpretations
+- **Heavy Metal Analysis**: Arsenic, Lead, Fluoride, and other contaminant levels
+- **Health Impacts**: Understanding how water quality affects public health
+- **Platform Features**: Data upload, reports, GeoMap visualization
+
+Currently, no documents have been uploaded to my knowledge base. However, I can still answer general questions about:
+- Water quality standards (BIS/WHO guidelines)
+- Heavy metal pollution and its effects
+- Nirmaya platform features and usage
+
+How can I assist you today?`,
         sources: [],
       };
     }
@@ -51,27 +106,45 @@ export async function generateChatResponse(
 
     // Build context from search results
     const context = buildContextFromResults(searchResults);
+    // Debug: Log context being sent to LLM
+    logger.info(`📄 Context for LLM (${context.length} chars): "${context.substring(0, 200)}..."`);
 
+    // Build system prompt and messages array
+    const systemPrompt = buildSystemPrompt(context);
+    const messages = buildMessagesArray(systemPrompt, conversationHistory, userMessage);
     // Extract source references
     const sources = extractSourceReferences(searchResults);
 
-    // Generate system prompt with context
-    const systemPrompt = buildSystemPrompt(context);
+    // Call LLM via OpenAI-compatible API (avoids SDK model spec issues)
+    const provider = (config.LLM_PROVIDER || llmConfig.provider) as 'openai' | 'groq';
+    const modelId = config.LLM_MODEL || llmConfig.defaultModel;
+    const apiKey = provider === 'groq' ? config.GROQ_API_KEY : config.OPENAI_API_KEY;
 
-    // Build messages array for LLM
-    const messages = buildMessagesArray(systemPrompt, conversationHistory, userMessage);
+    if (!apiKey) {
+      throw new Error(`Missing API key for provider: ${provider}`);
+    }
 
-    // Call Groq LLM
-    const response = await generateText({
-      model: groq(llmConfig.defaultModel),
+    const assistantMessage = await callChatCompletions({
+      provider,
+      apiKey,
+      model: modelId,
       messages,
-      maxTokens: llmConfig.maxTokens,
       temperature: llmConfig.temperature,
-    } as Parameters<typeof generateText>[0]);
-
-    const assistantMessage = response.text;
+      maxTokens: llmConfig.maxTokens,
+    });
+    // Extra debug: Log search results
+    logger.info(`🔍 Search results for '${userMessage}': ${JSON.stringify(searchResults, null, 2)}`);
 
     logger.info(`✅ Generated response (${assistantMessage.length} chars)`);
+
+    // Fallback: If context is empty, show top chunks for debugging
+    if (!context || context.trim().length === 0) {
+      logger.warn('⚠️ No context found for query. Returning top chunks for debugging.');
+      if (searchResults.length > 0) {
+        const fallbackContext = searchResults.slice(0, 3).map(r => r.text).join('\n---\n');
+        logger.info(`🔎 Fallback context: ${fallbackContext.substring(0, 200)}...`);
+      }
+    }
 
     return {
       message: assistantMessage,
@@ -94,16 +167,23 @@ export async function generateChatResponse(
  */
 function buildSystemPrompt(context: string): string {
   if (!context || context.trim().length === 0) {
-    return `You are NIRA AI, a helpful assistant for the Nirmaya platform. 
+    return `You are NIRA (Nirmaya Intelligent Research Assistant), an expert AI assistant for the Nirmaya groundwater quality monitoring platform.
 
-I couldn't find any relevant information in the uploaded documents for this query. 
+No specific document context was found for this query. However, you can still help using your expertise in:
+- Water quality analysis (HPI, MI, WQI indices)
+- Groundwater contamination and heavy metals (As, Pb, Cd, Cr, F, etc.)
+- Indian water quality standards (BIS IS 10500:2012, WHO guidelines)
+- Health impacts of water contamination
+- Nirmaya platform features and usage
 
-Please let the user know that:
-1. Their question may not be covered in the available documents
-2. They can try rephrasing their question
-3. An administrator may need to upload more relevant documents
+Guidelines for this response:
+1. Use your general knowledge about water quality and groundwater science
+2. Provide accurate, helpful information
+3. Recommend consulting local water authorities for specific concerns
+4. Guide users to upload relevant documents for more specific answers
+5. Stay focused on water quality and Nirmaya-related topics
 
-Be helpful and professional in your response.`;
+Be professional, scientific, and helpful. Prioritize public health in your advice.`;
   }
 
   return chatbotConfig.systemPrompt.replace('{context}', context);
@@ -123,7 +203,6 @@ function buildMessagesArray(
 
   // Add recent conversation history (last N messages)
   const recentHistory = conversationHistory.slice(-chatConfig.maxContextMessages * 2);
-  
   for (const msg of recentHistory) {
     messages.push({
       role: msg.role,

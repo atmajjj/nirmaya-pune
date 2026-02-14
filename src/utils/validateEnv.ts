@@ -36,6 +36,8 @@ export const validateEnv = () => {
     AWS_BUCKET_NAME: str(),
 
     // Email configuration
+    SMTP_HOST: str({ default: 'smtp.gmail.com' }),
+    SMTP_PORT: num({ default: 587 }),
     EMAIL_USER: str(),
     EMAIL_PASSWORD: str(),
     APP_NAME: str({ default: 'Nirmaya' }),
@@ -49,6 +51,10 @@ export const validateEnv = () => {
 
     // Chatbot - Groq LLM
     GROQ_API_KEY: str({ desc: 'Groq API key for LLM', default: '' }),
+    // Chatbot - OpenAI LLM
+    OPENAI_API_KEY: str({ desc: 'OpenAI API key for LLM', default: '' }),
+    LLM_PROVIDER: str({ desc: 'LLM provider: groq or openai', default: 'groq' }),
+    LLM_MODEL: str({ desc: 'LLM model name', default: '' }),
 
     // Chatbot - Pinecone Vector DB
     PINECONE_API_KEY: str({ desc: 'Pinecone API key for vector storage', default: '' }),

@@ -3,6 +3,28 @@ import { updateDataSourceStatus, findDataSourceById, updateDataSource } from '..
 import { logger } from '../../../utils/logger';
 import { downloadAsBuffer } from '../../../utils/s3Upload';
 import { autoCalculateDataSource } from './auto-calculation.service';
+import { indexDocument } from '../../chatbot/services/chatbot-indexer.service';
+import { chatbotConfig } from '../../chatbot/config/chatbot.config';
+
+// Simple chunking utility for tabular data
+function generateTextChunks(metadata: any, chunkSize: number = 800): string[] {
+  if (!metadata || !metadata.columns || !metadata.preview_rows) return [];
+  const rows = metadata.preview_rows;
+  const columns = metadata.columns;
+  const lines = rows.map((row: any) => columns.map((col: string) => `${col}: ${row[col]}`).join(', '));
+  // For demo, just group lines into chunks of chunkSize chars
+  const chunks: string[] = [];
+  let current = '';
+  for (const line of lines) {
+    if ((current + '\n' + line).length > chunkSize && current) {
+      chunks.push(current);
+      current = '';
+    }
+    current += (current ? '\n' : '') + line;
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
 
 /**
  * Process uploaded data source file
@@ -57,6 +79,14 @@ export async function processDataSourceFile(dataSourceId: number): Promise<void>
       
       logger.info(`Data source ${dataSourceId} processed successfully`);
       logger.info(`Extracted: ${parseResult.metadata?.total_rows} rows, ${parseResult.metadata?.column_count} columns`);
+
+      // Index document for chatbot RAG
+      const chunkSize = chatbotConfig.chunking?.targetChunkSize || 800;
+      const chunks = generateTextChunks(parseResult.metadata, chunkSize);
+      if (chunks.length > 0) {
+        const namespace = 'nira-global';
+        await indexDocument(namespace, String(dataSourceId), chunks);
+      }
       
       // 🚀 AUTO-CALCULATION: Trigger automatic calculation for this data source
       // Only if file has data rows

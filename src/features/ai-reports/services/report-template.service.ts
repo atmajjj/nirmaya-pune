@@ -3,7 +3,8 @@ import { MINISTRY_JAL_SHAKTI_LOGO } from './logo';
 
 // Official CGWB Logo - Central Ground Water Board circular seal (Est. 1954)
 // Matching the official green/teal circular emblem design
-const CGWB_LOGO = `data:image/svg+xml;base64,${Buffer.from(`
+// @ts-ignore: Logo kept for future use
+const _CGWB_LOGO = `data:image/svg+xml;base64,${Buffer.from(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Outer teal/green circle -->
   <circle cx="60" cy="60" r="58" fill="#008080" stroke="#006666" stroke-width="2"/>

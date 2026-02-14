@@ -6,6 +6,7 @@ import { ResponseFormatter } from '../../../utils/responseFormatter';
 import { asyncHandler } from '../../../utils/controllerHelpers';
 import HttpException from '../../../utils/httpException';
 import { findDataSourceById, deleteDataSource } from '../shared/queries';
+import { cleanupDocument } from '../../chatbot/services/chatbot-indexer.service';
 
 const paramsSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -30,6 +31,10 @@ async function removeDataSource(id: number, userId: number, userRole: string): P
   }
 
   await deleteDataSource(id, userId);
+
+  // Cleanup index for chatbot RAG
+  const namespace = 'nira-global';
+  await cleanupDocument(namespace, String(id));
 }
 
 const handler = asyncHandler(async (req: any, res: Response) => {

@@ -16,6 +16,7 @@ import sendMessageRouter from './apis/send-message';
 import listSessionsRouter from './apis/list-sessions';
 import getSessionRouter from './apis/get-session';
 import deleteSessionRouter from './apis/delete-session';
+import transcribeAudioRouter from './apis/transcribe-audio';
 
 /**
  * Chatbot Route
@@ -44,6 +45,9 @@ class ChatbotRoute implements Route {
     this.router.use(this.path, listSessionsRouter);     // GET /chatbot/sessions
     this.router.use(this.path, getSessionRouter);       // GET /chatbot/sessions/:id
     this.router.use(this.path, deleteSessionRouter);    // DELETE /chatbot/sessions/:id
+    
+    // Voice transcription (all authenticated users)
+    this.router.use(this.path, transcribeAudioRouter);  // POST /chatbot/transcribe
   }
 }
 
